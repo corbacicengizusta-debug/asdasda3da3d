@@ -1,10 +1,6 @@
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-
 export default function LegalPage({ title, content }: { title: string, content: string }) {
   return (
     <div className="min-h-screen bg-[#000000] font-sans text-gray-300">
-      <Header />
       
       <main className="pt-32 pb-24 px-4 bg-[#0f0f0f]">
         <div className="max-w-4xl mx-auto">
@@ -22,8 +18,6 @@ export default function LegalPage({ title, content }: { title: string, content: 
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

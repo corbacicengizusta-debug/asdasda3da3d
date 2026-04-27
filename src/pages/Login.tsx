@@ -6,8 +6,6 @@
 import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, Smartphone } from 'lucide-react';
 import { motion } from 'motion/react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { auth } from '../lib/firebase';
 import { sendPasswordResetEmail } from 'firebase/auth';
@@ -78,10 +76,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f] text-white">
-      <Header />
-      
-      <main className="max-width-7xl mx-auto py-32 px-4 flex justify-center">
+    <main className="max-w-7xl mx-auto py-32 px-4 flex justify-center">
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -91,7 +86,7 @@ export default function Login() {
             <h2 className="text-4xl font-black italic tracking-tighter">{isResetMode ? 'Şifremi Unuttum' : 'Üye Girişi'}</h2>
           </div>
 
-          <div className="bg-[#0a0a0a] border border-white/5 rounded-[40px] p-8 md:p-16 shadow-2xl relative overflow-hidden">
+          <div className="bg-[#040e29] border border-[#ffcc00]/20 rounded-[40px] p-8 md:p-16 shadow-[0_0_30px_rgba(255,204,0,0.05)] relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-[#ffcc00] blur-[100px] opacity-10 pointer-events-none" />
             
             <p className="text-gray-400 text-sm mb-10 text-center font-medium opacity-60 italic">
@@ -120,7 +115,7 @@ export default function Login() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[#222222] border border-white/10 rounded-2xl p-5 focus:outline-none focus:border-[#ffcc00] transition-colors"
+                  className="w-full bg-[#020b22] border border-white/10 rounded-2xl p-5 focus:outline-none focus:border-[#ffcc00] transition-colors"
                 />
               </div>
 
@@ -132,7 +127,7 @@ export default function Login() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-[#222222] border border-white/10 rounded-2xl p-5 focus:outline-none focus:border-[#ffcc00] transition-colors pr-14"
+                    className="w-full bg-[#020b22] border border-white/10 rounded-2xl p-5 focus:outline-none focus:border-[#ffcc00] transition-colors pr-14"
                   />
                   <button 
                     type="button"
@@ -190,8 +185,5 @@ export default function Login() {
           </div>
         </motion.div>
       </main>
-
-      <Footer />
-    </div>
   );
 }

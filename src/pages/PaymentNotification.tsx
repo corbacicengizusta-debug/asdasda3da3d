@@ -4,10 +4,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { CreditCard, Upload, Send, MessageCircle, AlertCircle, Trash2, Check, Clock } from 'lucide-react';
+import { CreditCard, Upload, Send, MessageCircle, AlertCircle, Trash2, Check, Clock, Copy } from 'lucide-react';
 import { motion } from 'motion/react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import { db, auth, storage } from '../lib/firebase';
 import { collection, query, where, getDocs, addDoc, serverTimestamp, orderBy } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -27,6 +25,13 @@ export default function PaymentNotification() {
   const [myPayments, setMyPayments] = useState<any[]>([]);
   const [banks, setBanks] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopy = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   useEffect(() => {
      const fetchInitialData = async () => {
@@ -129,10 +134,7 @@ export default function PaymentNotification() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f] text-white">
-      <Header />
-      
-      <main className="max-w-7xl mx-auto py-20 px-4">
+    <main className="max-w-7xl mx-auto py-20 px-4">
         <div className="text-center mb-16">
           <h1 className="text-4xl font-black italic tracking-tighter mb-4">ÖDEME BİLDİRİMİ</h1>
           <p className="text-gray-500 text-sm max-w-2xl mx-auto italic">
@@ -161,11 +163,37 @@ export default function PaymentNotification() {
                 <p className="text-[#ffcc00] font-black text-lg mb-2">{bank.bankName}</p>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-gray-500 text-[10px] font-bold uppercase tracking-widest">IBAN:</span>
-                  <span className="text-white font-mono text-xs tracking-tighter">{bank.iban}</span>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-white font-mono text-xs tracking-tighter">{bank.iban}</span>
+                    <button 
+                      onClick={() => handleCopy(bank.iban, bank.id + '-iban')}
+                      className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group relative"
+                      title="Kopyala"
+                    >
+                      {copiedId === bank.id + '-iban' ? (
+                        <Check size={14} className="text-green-500" />
+                      ) : (
+                        <Copy size={14} className="text-gray-500 group-hover:text-[#ffcc00]" />
+                      )}
+                    </button>
+                  </div>
                 </div>
                 <div className="flex justify-between items-center border-t border-white/5 pt-2">
                   <span className="text-gray-500 text-[10px] font-bold uppercase tracking-widest">Alıcı:</span>
-                  <span className="text-white font-bold text-xs uppercase">{bank.receiverName}</span>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-white font-bold text-xs uppercase">{bank.receiverName}</span>
+                    <button 
+                      onClick={() => handleCopy(bank.receiverName, bank.id + '-name')}
+                      className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
+                      title="Kopyala"
+                    >
+                      {copiedId === bank.id + '-name' ? (
+                        <Check size={14} className="text-green-500" />
+                      ) : (
+                        <Copy size={14} className="text-gray-500 group-hover:text-[#ffcc00]" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -197,6 +225,8 @@ export default function PaymentNotification() {
                     onChange={(e) => setFormData({...formData, package: e.target.value})}
                   >
                     <option value="">Paket seçin</option>
+                    <option value="1 Haftalık VIP">1 Haftalık VIP</option>
+                    <option value="15 Günlük VIP">15 Günlük VIP</option>
                     <option value="1 Aylık VIP">1 Aylık VIP</option>
                     <option value="3 Aylık VIP">3 Aylık VIP</option>
                     <option value="1 Yıllık VIP">1 Yıllık VIP</option>
@@ -364,8 +394,5 @@ export default function PaymentNotification() {
           </motion.div>
         </div>
       </main>
-
-      <Footer />
-    </div>
   );
 }

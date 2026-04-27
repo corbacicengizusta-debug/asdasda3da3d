@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { auth, db } from '../lib/firebase';
 import { onAuthStateChanged, signOut as firebaseSignOut, signInWithEmailAndPassword, User, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'firebase/auth';
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, query, collection, where, getDocs, limit } from 'firebase/firestore';
 
 interface UserProfile {
   id: string;
@@ -10,6 +10,7 @@ interface UserProfile {
   phone?: string | null;
   role: 'user' | 'vip' | 'admin';
   isVip: boolean;
+  photoURL?: string | null;
   vipExpiry?: any;
   vipPackage?: string;
   vipStartDate?: any;
@@ -24,6 +25,7 @@ interface UserProfile {
 interface AuthContextType {
   user: User | null;
   profile: UserProfile | null;
+  adminProfile: UserProfile | null;
   loading: boolean;
   signOut: () => Promise<void>;
   signIn: (email: string, pass: string, rememberMe?: boolean) => Promise<void>;
@@ -32,6 +34,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   profile: null,
+  adminProfile: null,
   loading: true,
   signOut: async () => {},
   signIn: async () => {},
@@ -40,9 +43,25 @@ const AuthContext = createContext<AuthContextType>({
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [adminProfile, setAdminProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Fetch admin profile for global use (e.g. author photos)
+    const fetchAdminProfile = async () => {
+      try {
+        const q = query(collection(db, 'users'), where('role', '==', 'admin'), limit(1));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const adminDoc = querySnapshot.docs[0];
+          setAdminProfile({ id: adminDoc.id, ...adminDoc.data() } as UserProfile);
+        }
+      } catch (err) {
+        console.error('Error fetching admin profile:', err);
+      }
+    };
+    fetchAdminProfile();
+
     let unsubscribeProfile: (() => void) | null = null;
 
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -101,14 +120,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await firebaseSignOut(auth);
   };
 
-  const signIn = async (email: string, pass: string, rememberMe: boolean = false) => {
-    // Set persistence type before logging in
-    await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-    await signInWithEmailAndPassword(auth, email, pass);
+  const signIn = async (emailOrPhone: string, pass: string, rememberMe: boolean = false) => {
+    // Set persistence BEFORE signing in
+    try {
+      await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+    } catch (err) {
+      console.error("setPersistence error:", err);
+    }
+
+    let loginEmail = emailOrPhone.trim();
+    // Telefon numarası girilmişse (içinde @ yoksa ve rakam içeriyorsa)
+    if (!loginEmail.includes('@') && /\d/.test(loginEmail)) {
+      const phoneFormatted = loginEmail.replace(/^0+/, '').replace(/\D/g, '');
+      if (phoneFormatted) {
+        try {
+          const phoneDoc = await getDoc(doc(db, 'phoneAuth', phoneFormatted));
+          if (phoneDoc.exists()) {
+            loginEmail = phoneDoc.data().email;
+          }
+        } catch (err) {
+          console.error("Phone mapping fetch error", err);
+        }
+      }
+    }
+
+    await signInWithEmailAndPassword(auth, loginEmail, pass);
   };
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signOut, signIn }}>
+    <AuthContext.Provider value={{ user, profile, adminProfile, loading, signOut, signIn }}>
       {children}
     </AuthContext.Provider>
   );

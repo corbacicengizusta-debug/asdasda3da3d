@@ -6,70 +6,46 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // --- Helpers ---
     function isSignedIn() { return request.auth != null; }
     function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
     function incoming() { return request.resource.data; }
     function existing() { return resource.data; }
-    
-    // Role Helpers
+
     function isAdmin() {
-      return isSignedIn() && 
-             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+      return isSignedIn() &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
     function isVip() {
-      return isSignedIn() && 
-             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-             (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || 
+      return isSignedIn() &&
+             (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
               get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isVip == true);
-    }
-
-    function isValidUser(data) {
-      return data.keys().hasAll(['email', 'role']) &&
-             data.email is string &&
-             data.role in ['user', 'vip', 'admin'] &&
-             (!('phone' in data) || data.phone is string) &&
-             (!('fullName' in data) || data.fullName is string) &&
-             (!('isVip' in data) || data.isVip is bool);
     }
 
     match /comments/{commentId} {
       allow read: if true;
-      allow create: if isSignedIn() && 
-                    incoming().userId == request.auth.uid &&
-                    incoming().createdAt == request.time;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid && incoming().createdAt == request.time;
       allow delete: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
     }
 
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isOwner(userId);
-      allow update: if (isOwner(userId) && 
-                        incoming().role == existing().role && 
-                        incoming().isVip == existing().isVip) ||
-                       isAdmin();
+      allow create: if isOwner(userId) && incoming().role == 'user' && (!('isVip' in incoming()) || incoming().isVip == false);
+      allow update: if (isOwner(userId) && incoming().role == existing().role && incoming().isVip == existing().isVip) || isAdmin();
+      allow delete: if isAdmin();
     }
 
-    // Predictions Collection
     match /predictions/{predictionId} {
-      allow list: if (resource.data.status == 'published' || resource.data.status == 'settled' || isAdmin()) && 
-                    (resource.data.visibility in ['public', 'sample'] || isVip() || isAdmin());
-      allow get: if (resource.data.status == 'published' || resource.data.status == 'settled' || isAdmin()) && 
-                   (resource.data.visibility in ['public', 'sample'] || isVip() || isAdmin());
-      
-      allow create: if isAdmin();
+      allow read: if true;
+      allow create: if isAdmin() && incoming().slug.size() < 200 && incoming().createdAt <= request.time;
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
     match /blogs/{blogId} {
       allow read: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() ||
-                       (incoming().diff(existing()).affectedKeys().hasOnly(['views']) && 
-                        incoming().views == existing().views + 1);
+      allow create: if isAdmin() && incoming().title is string;
+      allow update: if isAdmin() || (incoming().diff(existing()).affectedKeys().hasOnly(['views']) && incoming().views == existing().views + 1);
       allow delete: if isAdmin();
     }
 
@@ -86,8 +62,28 @@ service cloud.firestore {
     match /payments/{paymentId} {
       allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid && incoming().status == 'pending';
       allow update: if isAdmin();
+    }
+
+    match /phoneAuth/{phoneId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /site_settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /contacts/{contactId} {
+      allow create: if true;
+      allow read: if isAdmin();
     }
   }
 }

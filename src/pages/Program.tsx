@@ -46,7 +46,7 @@ export default function Program() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="w-full bg-[#191919] border border-white/5 shadow-2xl rounded-3xl overflow-hidden relative"
-          style={{ height: '75vh', minHeight: '600px' }}
+          style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}
         >
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#ffcc00] to-transparent opacity-50"></div>
             

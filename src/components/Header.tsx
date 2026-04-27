@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { APP_LOGO_URL } from '../constants';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const getDaysRemaining = (expiryStr?: string) => {
   if (!expiryStr) return null;
@@ -70,12 +70,12 @@ export default function Header() {
   return (
     <header className="w-full flex flex-col font-sans sticky top-0 z-50">
       {/* Nesine Style Top Bar */}
-      <div className={`bg-[#010a26] py-2 px-2 md:px-4 border-b border-white/10 transition-all duration-300 ${scrolled ? 'shadow-md py-1' : ''}`}>
+      <div className={`bg-[#010a26] py-1.5 md:py-2 px-3 md:px-4 border-b border-white/10 transition-all duration-300 ${scrolled ? 'shadow-md py-1' : ''}`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Identity Section */}
-          <div className="flex items-center space-x-1.5 md:space-x-3 min-w-0">
+          <div className="flex items-center space-x-2 md:space-x-3 min-w-0">
             {/* Logo Link */}
-            <Link to="/" className="relative w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full p-[2px] overflow-hidden flex items-center justify-center bg-[#010a26] shadow-lg shadow-black/20 group shrink-0">
+            <Link to="/" className="relative w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full p-[2px] overflow-hidden flex items-center justify-center bg-[#010a26] shadow-lg shadow-black/20 group shrink-0">
               {/* Rotating Neon Overlay */}
               <div className="absolute w-[200%] h-[200%] bg-[conic-gradient(transparent,#ffcc00,#ff3300,#00ffcc,transparent_30%)] animate-neon-rotate opacity-80"></div>
               
@@ -90,9 +90,9 @@ export default function Header() {
               </div>
             </Link>
 
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
               <div className="flex items-center space-x-1 md:space-x-2">
-                <Link to="/" className="text-[10px] sm:text-base md:text-xl font-black text-white italic tracking-tighter uppercase leading-none hover:opacity-80 transition-opacity whitespace-nowrap">
+                <Link to="/" className="text-[10px] xs:text-xs sm:text-base md:text-xl font-black text-white italic tracking-tighter uppercase leading-none hover:opacity-80 transition-opacity whitespace-nowrap">
                   ALTILIYAKALATAN<span className="text-white/60">ADAM</span>
                 </Link>
                 <div className="flex items-center space-x-1 shrink-0">
@@ -105,47 +105,9 @@ export default function Header() {
                   >
                     <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" className="w-5 h-5 md:w-6 md:h-6" referrerPolicy="no-referrer" />
                   </a>
-                  <div className="hidden sm:flex items-center space-x-1">
-                    <a 
-                      href="https://x.com/aya_canpolat?s=11&t=pi0jHu5kSA-MgDWBDRCMBg" 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="bg-black p-1 rounded-full text-white hover:scale-110 transition-transform shadow-md border border-white/20"
-                      title="X (Twitter)"
-                    >
-                      <Twitter size={14} fill="currentColor" />
-                    </a>
-                    <a 
-                      href="https://www.instagram.com/altiliyakalatanadam?igsh=Z3E0OWxndjVnYjUx&utm_source=qr" 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] p-1 rounded-full text-white hover:scale-110 transition-transform shadow-md"
-                      title="Instagram"
-                    >
-                      <Instagram size={14} />
-                    </a>
-                    <a 
-                      href="https://www.facebook.com/share/1FtoneYKcR/?mibextid=wwXIfr" 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="bg-[#1877F2] p-1 rounded-full text-white hover:scale-110 transition-transform shadow-md"
-                      title="Facebook"
-                    >
-                      <Facebook size={14} fill="currentColor" />
-                    </a>
-                    <a 
-                      href="https://youtube.com/@altiliyakalatanadamcanpolat?si=kjTRAmnEweAjkpyk" 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="bg-[#FF0000] p-1 rounded-full text-white hover:scale-110 transition-transform shadow-md"
-                      title="YouTube"
-                    >
-                      <Youtube size={14} fill="currentColor" />
-                    </a>
-                  </div>
                 </div>
               </div>
-              <Link to="/" className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-0.5 hidden sm:block hover:text-white/60 transition-colors">
+              <Link to="/" className="text-[8px] sm:text-[10px] font-bold text-white/40 uppercase tracking-[0.15em] sm:tracking-[0.2em] mt-0.5 hover:text-white/60 transition-colors">
                 Türkiye'nin En İyisi
               </Link>
             </div>
@@ -167,7 +129,7 @@ export default function Header() {
               <div className="w-5 h-5 bg-white/10 rounded-full flex items-center justify-center">
                 <HelpCircle size={12} className="text-[#ffcc00]" />
               </div>
-              <span className="uppercase">YARDIM</span>
+              <span className="uppercase">YARDIM / S.S.S.</span>
             </Link>
 
              {!user ? (
@@ -257,7 +219,14 @@ export default function Header() {
                       </Link>
                     )}
                     <Link to="/bilgilerim" className="p-0.5 bg-white border-2 border-black rounded-lg hover:border-gray-600 transition-all flex items-center justify-center overflow-hidden w-10 h-10 shadow-lg">
-                       {profile?.role === 'admin' ? (
+                       {profile?.photoURL ? (
+                          <img 
+                            src={profile.photoURL} 
+                            className="w-full h-full object-cover"
+                            alt="Profil"
+                            referrerPolicy="no-referrer"
+                          />
+                       ) : profile?.role === 'admin' ? (
                           <img 
                             src={APP_LOGO_URL} 
                             className="w-full h-full object-contain"
@@ -277,15 +246,18 @@ export default function Header() {
           </div>
 
           {/* Mobile Menu Button Section */}
-          <div className="lg:hidden flex items-center space-x-2">
+          <div className="lg:hidden flex items-center space-x-1 sm:space-x-2">
             {!user && (
-              <Link to="/giris-yap" className="bg-[#ffcc00] text-[#010a26] px-4 py-2 rounded-lg font-black text-xs uppercase tracking-widest">Giriş</Link>
+              <>
+                <Link to="/giris-yap" className="bg-[#ffcc00] text-[#010a26] px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg font-black text-[10px] sm:text-xs uppercase tracking-tight sm:tracking-widest">Giriş</Link>
+                <Link to="/kayit-ol" className="bg-[#23a317] text-white px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg font-black text-[10px] sm:text-xs uppercase tracking-tight sm:tracking-widest">Kayıt Ol</Link>
+              </>
             )}
             <button 
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-white p-2 bg-white/10 rounded-lg"
+              className="text-white p-1.5 sm:p-2 bg-white/10 rounded-lg"
             >
-              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              {mobileMenuOpen ? <X size={20} className="sm:w-6 sm:h-6" /> : <Menu size={20} className="sm:w-6 sm:h-6" />}
             </button>
           </div>
         </div>

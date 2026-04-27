@@ -18,11 +18,11 @@ export default function Footer() {
       {/* Top Navy Section (Main Content) */}
       <div className="bg-[#010a26] pt-12 pb-12 px-4 shadow-inner">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-white">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 text-white">
             {/* Column 1: ALTILIYAKALATANADAM */}
-            <div className="bg-white/5 p-8 rounded-[32px] border border-white/5 flex flex-col">
-              <h4 className="text-lg font-black text-[#ffcc00] italic mb-8 border-b-2 border-[#ffcc00]/20 inline-block pb-2 pr-4 uppercase">ALTILIYAKALATANADAM</h4>
-              <ul className="space-y-4">
+            <div className="bg-white/5 p-6 md:p-8 rounded-[24px] md:rounded-[32px] border border-white/5 flex flex-col">
+              <h4 className="text-base md:text-lg font-black text-[#ffcc00] italic mb-6 md:mb-8 border-b-2 border-[#ffcc00]/20 inline-block pb-2 pr-4 uppercase">ALTILIYAKALATANADAM</h4>
+              <ul className="space-y-3 md:space-y-4">
                 <li><Link to="/kurumsal/hakkimizda" className="text-white/60 hover:text-white transition-colors text-xs font-black uppercase">Hakkında</Link></li>
                 <li><Link to="/tahminler" className="text-white/60 hover:text-white transition-colors text-xs font-black uppercase">Güncel Tahminler</Link></li>
                 <li><Link to="/basarili-tahminler" className="text-white/60 hover:text-white transition-colors text-xs font-black uppercase">Başarılı Tahminler</Link></li>
@@ -31,9 +31,9 @@ export default function Footer() {
             </div>
 
             {/* Column 2: Destek */}
-            <div className="bg-white/5 p-8 rounded-[32px] border border-white/5 flex flex-col">
-              <h4 className="text-lg font-black text-[#ffcc00] italic mb-8 border-b-2 border-[#ffcc00]/20 inline-block pb-2 pr-4 uppercase">Destek</h4>
-              <ul className="space-y-4">
+            <div className="bg-white/5 p-6 md:p-8 rounded-[24px] md:rounded-[32px] border border-white/5 flex flex-col">
+              <h4 className="text-base md:text-lg font-black text-[#ffcc00] italic mb-6 md:mb-8 border-b-2 border-[#ffcc00]/20 inline-block pb-2 pr-4 uppercase">Destek</h4>
+              <ul className="space-y-3 md:space-y-4">
                 <li><Link to="/vip" className="text-white/60 hover:text-white transition-colors text-xs font-black uppercase">Nasıl Vip Üye Olurum?</Link></li>
                 <li><Link to="/kurumsal/reklam" className="text-white/60 hover:text-white transition-colors text-xs font-black uppercase">Reklam</Link></li>
                 <li><Link to="/kurumsal/yardim" className="text-white/60 hover:text-white transition-colors text-xs font-black uppercase">Yardım</Link></li>
@@ -48,9 +48,9 @@ export default function Footer() {
             </div>
 
             {/* Column 3: Üyelik */}
-            <div className="bg-white/5 p-8 rounded-[32px] border border-white/5 flex flex-col">
-              <h4 className="text-lg font-black text-[#ffcc00] italic mb-8 border-b-2 border-[#ffcc00]/20 inline-block pb-2 pr-4 uppercase">Üyelik</h4>
-              <div className="space-y-4">
+            <div className="bg-white/5 p-6 md:p-8 rounded-[24px] md:rounded-[32px] border border-white/5 flex flex-col">
+              <h4 className="text-base md:text-lg font-black text-[#ffcc00] italic mb-6 md:mb-8 border-b-2 border-[#ffcc00]/20 inline-block pb-2 pr-4 uppercase">Üyelik</h4>
+              <div className="space-y-3 md:space-y-4">
                 <Link to="/vip" className="flex items-start space-x-3 bg-white/5 p-4 rounded-2xl border border-white/5 hover:bg-white/10 transition-all group">
                   <Star size={16} className="text-[#ffcc00] group-hover:scale-125 transition-transform" />
                   <div className="flex flex-col">
@@ -76,9 +76,9 @@ export default function Footer() {
             </div>
 
             {/* Column 4: Sosyal Medya */}
-            <div className="bg-white/5 p-8 rounded-[32px] border border-white/5 flex flex-col">
-              <h4 className="text-lg font-black text-[#ffcc00] italic mb-8 border-b-2 border-[#ffcc00]/20 inline-block pb-2 pr-4 uppercase">Sosyal Medya</h4>
-              <ul className="space-y-4">
+            <div className="bg-white/5 p-6 md:p-8 rounded-[24px] md:rounded-[32px] border border-white/5 flex flex-col">
+              <h4 className="text-base md:text-lg font-black text-[#ffcc00] italic mb-6 md:mb-8 border-b-2 border-[#ffcc00]/20 inline-block pb-2 pr-4 uppercase">Sosyal Medya</h4>
+              <ul className="space-y-3 md:space-y-4">
                 <li>
                   <a href="https://www.facebook.com/share/1FtoneYKcR/?mibextid=wwXIfr" target="_blank" rel="noreferrer" className="flex items-center space-x-4 text-white/60 hover:text-white transition-colors group">
                     <Facebook size={18} className="group-hover:scale-110 transition-all text-[#1877F2]" />
@@ -160,6 +160,7 @@ export default function Footer() {
           </div>
 
           <div className="mt-8 flex flex-wrap justify-center md:justify-end gap-x-8 gap-y-4 text-[10px] font-black uppercase text-white/30 tracking-widest">
+            <Link to="/kurumsal/yardim" className="hover:text-[#ffcc00] transition-colors">Hüküm ve Koşullar</Link>
             <Link to="/yasal/kvkk-politikasi-10" className="hover:text-[#ffcc00] transition-colors">KVKK Politikası</Link>
             <Link to="/yasal/gizlilik-ilkesi-6" className="hover:text-[#ffcc00] transition-colors">Gizlilik İlkeleri</Link>
             <Link to="/yasal/iade-sartlari-7" className="hover:text-[#ffcc00] transition-colors">İade Şartları</Link>

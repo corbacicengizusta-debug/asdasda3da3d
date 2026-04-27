@@ -3,19 +3,22 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { BrowserRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import Marquee from './components/Marquee';
+import { BrowserRouter, Routes, Route, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Apple, Smartphone, Lock, Star, CheckCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { APP_LOGO_URL } from './constants';
 
 // Components
-import Header from './components/Header';
+import Slider from './components/Slider';
 import HeroBanner from './components/HeroBanner';
+import HeroSlogan from './components/HeroSlogan';
 import SuccessTable from './components/SuccessTable';
 import LatestPosts from './components/LatestPosts';
 import Testimonials from './components/Testimonials';
-import Footer from './components/Footer';
 
 // Pages
 import Register from './pages/Register';
@@ -62,6 +65,10 @@ const legalContents: Record<string, {title: string, content: string}> = {
   'satis-sozlesmesi-9': {
     title: 'Satış Sözleşmesi',
     content: 'Mesafeli Satış Sözleşmesi\n\nALTILIYAKALATANADAM.com ile kullanıcı arasındaki hizmet ve ürün satış şartları bu sözleşme kapsamında belirlenmiştir.\n\nTarafların hak ve yükümlülükleri, Türk Borçlar Kanunu ve Tüketiciyi Koruma Kanunu uyarınca güvence altındadır.'
+  },
+  'hukum-ve-kosullar-11': {
+    title: 'Hüküm ve Koşullar',
+    content: 'Hüküm ve Koşullar;\n\n1-) Birinci altılı Ganyan tahmini genelde yoktur...\n2-) Siteye üye olmak ücretsizdir...\n3-) Garantisi yoktur...\n4-) Para iadesi yoktur...\n5-) Yabancı tahmini yoktur...\n6-) Şansınızı artırırsınız...\n7-) Gerçek bilgilerinizi yazın...\n8-) Açık paylaşımlar olabilir...\n9-) Paylaşım yasağı...\n10-) Süre 1 aydır...\n11-) Pist değişimi...\n12-) Paylaşım saati.'
   }
 };
 
@@ -77,28 +84,41 @@ function LegalPageWrapper() {
 }
 
 const TRACKS = [
-  'Diyarbakır',
-  'Urfa',
-  'Elazığ',
-  'Adana',
+  'İstanbul',
   'Ankara',
   'İzmir',
-  'İstanbul',
+  'Adana',
+  'Bursa',
   'Kocaeli',
-  'Antalya'
+  'Antalya',
+  'Urfa',
+  'Elazığ',
+  'Diyarbakır'
 ];
+
+const PulseDivider = () => (
+  <div className="w-full relative py-8 z-40 bg-transparent flex items-center justify-center">
+    <div className="w-full h-1 bg-gradient-to-r from-transparent via-[#ffcc00] to-transparent opacity-80 drop-shadow-[0_0_8px_rgba(255,204,0,0.8)]"></div>
+  </div>
+);
 
 function HomePage() {
   const navigate = useNavigate();
   const [predictions, setPredictions] = useState<any[]>([]);
   const { profile } = useAuth();
   const [selectedTrack, setSelectedTrack] = useState<string>('İstanbul');
+  const [selectedSubTrack, setSelectedSubTrack] = useState<string | null>(null);
 
   useEffect(() => {
     if (profile?.favoriteTracks && profile.favoriteTracks.length > 0) {
       setSelectedTrack(profile.favoriteTracks[0]);
     }
   }, [profile]);
+
+  useEffect(() => {
+    // Reset sub-track when main track changes
+    setSelectedSubTrack(null);
+  }, [selectedTrack]);
 
   useEffect(() => {
     const fetchLatest = async () => {
@@ -114,38 +134,57 @@ function HomePage() {
     fetchLatest();
   }, []);
 
-  const latestPrediction = predictions.find(p => (p.track || 'İstanbul') === selectedTrack);
+  // Filter predictions based on selected track
+  // It should match "İstanbul", "1. İstanbul", or "2. İstanbul" if "İstanbul" is selected
+  const trackPredictions = predictions.filter(p => {
+    const pTrack = p.track || 'İstanbul';
+    return pTrack === selectedTrack || pTrack === `1. ${selectedTrack}` || pTrack === `2. ${selectedTrack}`;
+  });
+
+  const latestPrediction = selectedSubTrack 
+    ? trackPredictions.find(p => p.track === selectedSubTrack)
+    : (trackPredictions.find(p => p.track === selectedTrack) || trackPredictions[0]);
+
   const showContent = latestPrediction?.isPublic || profile?.isVip || profile?.role === 'admin';
 
   return (
     <>
       <HeroBanner />
+      <Slider />
+      <HeroSlogan />
+      <PulseDivider />
       <SuccessTable />
+      <PulseDivider />
       
-      <section id="guncel-tahminler" className="py-24 px-4 overflow-hidden relative border-t border-[#ffcc00]/10 bg-[#010a26]">
+      <section id="guncel-tahminler" className="py-24 px-4 overflow-hidden relative border-t border-[#ffcc00]/20 bg-[#020b22]">
         <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-[#000000]/80 z-10" />
+          <div className="absolute inset-0 bg-[#020b22] z-10 opacity-90" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,204,0,0.05),transparent_40%)] z-10" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(0,102,255,0.05),transparent_40%)] z-10" />
           <img 
             src="https://images.unsplash.com/photo-1598257006458-087169a1f08d?auto=format&fit=crop&q=80" 
             alt="Horse Racing Background" 
-            className="w-full h-full object-cover opacity-40 mix-blend-luminosity"
+            className="w-full h-full object-cover opacity-10 mix-blend-screen"
             referrerPolicy="no-referrer"
           />
         </div>
         <div className="max-w-7xl mx-auto flex flex-col items-center relative z-10 mb-12 w-full">
            <div className="w-full flex overflow-x-auto no-scrollbar justify-start md:justify-center gap-4 border-b border-white/10 pb-6 mb-8">
               {TRACKS.map(track => {
-                 const hasPrediction = predictions.some(p => (p.track || 'İstanbul') === track);
+                 const hasPrediction = predictions.some(p => {
+                    const pTrack = p.track || 'İstanbul';
+                    return pTrack === track || pTrack === `1. ${track}` || pTrack === `2. ${track}`;
+                 });
                  return (
                    <button
                      key={track}
                      onClick={() => setSelectedTrack(track)}
                      className={`flex-none px-6 py-3 rounded-full text-[11px] font-medium uppercase tracking-widest transition-all text-center whitespace-nowrap ${
                        selectedTrack === track
-                         ? 'bg-white text-black border border-white'
+                         ? 'bg-[#ffcc00] text-black border border-[#ffcc00] shadow-[0_0_15px_rgba(255,204,0,0.4)]'
                          : hasPrediction 
-                           ? 'bg-transparent text-white border border-white/30 hover:border-white/60'
-                           : 'bg-transparent text-gray-600 border border-transparent opacity-50 cursor-pointer hover:text-gray-400'
+                           ? 'bg-[#040e29] text-[#ffcc00] border border-[#ffcc00]/30 hover:border-[#ffcc00]/60'
+                           : 'bg-transparent text-gray-500 border border-transparent opacity-50 cursor-pointer hover:text-gray-300'
                      }`}
                    >
                      {track}
@@ -153,33 +192,55 @@ function HomePage() {
                  );
               })}
            </div>
+
+           {/* Sub-selection for 1. and 2. Altılı */}
+           {trackPredictions.length > 1 && (
+             <div className="flex flex-wrap justify-center gap-2 mb-6 bg-white/5 p-2 rounded-2xl border border-white/10 backdrop-blur-sm">
+                {trackPredictions
+                  .sort((a, b) => (a.track || '').localeCompare(b.track || ''))
+                  .map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => setSelectedSubTrack(p.track)}
+                    className={`px-6 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all border flex items-center gap-2 ${
+                      (selectedSubTrack === p.track || (!selectedSubTrack && latestPrediction?.id === p.id))
+                        ? 'bg-[#ffcc00] text-black border-[#ffcc00] shadow-[0_0_20px_rgba(255,204,0,0.3)] scale-105'
+                        : 'bg-white/5 text-gray-400 border-white/10 hover:border-white/30 hover:bg-white/10'
+                    }`}
+                  >
+                    <Star size={12} className={selectedSubTrack === p.track ? 'fill-black' : 'fill-transparent'} />
+                    {p.track}
+                  </button>
+                ))}
+             </div>
+           )}
         </div>
 
         {latestPrediction && (latestPrediction.dailyBanko || latestPrediction.dailySurpriz || latestPrediction.dailyTemplate) && (
           <div className="max-w-7xl mx-auto w-full mb-12 relative z-10">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {latestPrediction.dailyBanko && (
-                <div className="bg-[#0a0a0a] border border-white/10 p-8 rounded-2xl transition-all group">
-                  <h4 className="text-[10px] font-medium uppercase tracking-widest text-gray-500 mb-4 flex items-center space-x-2">
+                <div className="bg-[#040e29] border border-[#ffcc00]/20 p-8 rounded-2xl transition-all group shadow-[0_0_30px_rgba(255,204,0,0.05)]">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-[#ffcc00] mb-4 flex items-center space-x-2">
                     <span>Günün Bankosu</span>
                   </h4>
-                  <div className="font-light text-2xl text-white">{latestPrediction.dailyBanko}</div>
+                  <div className="font-bold text-2xl text-white group-hover:text-[#ffcc00] transition-colors">{latestPrediction.dailyBanko}</div>
                 </div>
               )}
               {latestPrediction.dailySurpriz && (
-                <div className="bg-[#0a0a0a] border border-white/10 p-8 rounded-2xl transition-all group">
-                  <h4 className="text-[10px] font-medium uppercase tracking-widest text-gray-500 mb-4 flex items-center space-x-2">
+                <div className="bg-[#040e29] border border-[#ffcc00]/20 p-8 rounded-2xl transition-all group shadow-[0_0_30px_rgba(255,204,0,0.05)]">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-[#ffcc00] mb-4 flex items-center space-x-2">
                     <span>Günün Sürprizi</span>
                   </h4>
-                  <div className="font-light text-2xl text-white">{latestPrediction.dailySurpriz}</div>
+                  <div className="font-bold text-2xl text-white group-hover:text-[#ffcc00] transition-colors">{latestPrediction.dailySurpriz}</div>
                 </div>
               )}
               {latestPrediction.dailyTemplate && (
-                <div className="bg-[#0a0a0a] border border-white/10 p-8 rounded-2xl transition-all group">
-                  <h4 className="text-[10px] font-medium uppercase tracking-widest text-gray-500 mb-4 flex items-center space-x-2">
+                <div className="bg-[#040e29] border border-[#ffcc00]/20 p-8 rounded-2xl transition-all group shadow-[0_0_30px_rgba(255,204,0,0.05)]">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-[#ffcc00] mb-4 flex items-center space-x-2">
                     <span>Hazır Şablon</span>
                   </h4>
-                  <div className="font-light text-xl text-white tracking-wider">{latestPrediction.dailyTemplate}</div>
+                  <div className="font-bold text-xl text-white tracking-wider group-hover:text-[#ffcc00] transition-colors">{latestPrediction.dailyTemplate}</div>
                 </div>
               )}
             </div>
@@ -209,11 +270,11 @@ function HomePage() {
                   className="w-12 h-12 object-contain mb-8 opacity-80"
                   referrerPolicy="no-referrer"
                 />
-                <h2 className="text-4xl md:text-5xl font-light tracking-tight leading-tight mb-4">
+                <h2 className="text-4xl md:text-5xl font-black italic tracking-tight leading-tight mb-4 text-[#ffcc00]">
                   Güncel Analizler
                 </h2>
-                <div className="w-12 h-[1px] bg-white/20 mb-8"></div>
-                <p className="text-gray-400 font-light text-sm md:text-base leading-relaxed mb-12 max-w-md">
+                <div className="w-12 h-[1px] bg-[#ffcc00]/50 mb-8"></div>
+                <p className="text-gray-300 font-medium text-sm md:text-base leading-relaxed mb-12 max-w-md">
                   Alanında uzman yorumcularımız tarafından hazırlanan detaylı istatistikler ve güncel koşu verileri ile kazanma şansınızı artırın.
                 </p>
                 
@@ -223,7 +284,7 @@ function HomePage() {
                     <div className="w-56 h-56 rounded-full border-4 border-[#ffcc00]/50 p-2 relative z-10 overflow-hidden shadow-[0_0_40px_rgba(255,204,0,0.3)] bg-[#010a26]">
                        <div className="w-full h-full rounded-full overflow-hidden bg-black relative">
                           <img 
-                            src="https://cdn.resimupload.org/2026/04/21/e222fecb-3ebb-4f1b-8cdb-b96b4c938aa8.jpg" 
+                            src="/213123213.jpg" 
                             alt="Baş Analist" 
                             className="w-full h-full object-cover transform group-hover:scale-110 transition-all duration-700 grayscale" 
                             referrerPolicy="no-referrer"
@@ -239,15 +300,15 @@ function HomePage() {
             {latestPrediction ? (
               <div 
                 key={latestPrediction.id}
-                className="bg-[#0a0a0a] rounded-3xl p-8 md:p-12 border border-white/10 shadow-2xl relative"
+                className="bg-[#040e29] rounded-3xl p-8 md:p-12 border border-[#ffcc00]/20 shadow-[0_0_30px_rgba(255,204,0,0.05)] relative"
               >
-                <div className="absolute top-8 right-8 text-gray-500 font-medium text-[10px] uppercase tracking-widest">
+                <div className="absolute top-8 right-8 text-[#ffcc00] font-black text-[10px] uppercase tracking-widest bg-[#ffcc00]/10 px-3 py-1.5 rounded-lg border border-[#ffcc00]/20">
                   {latestPrediction.date || 'BUGÜN'}
                 </div>
 
                 <div className="mb-10">
-                  <h3 className="text-3xl font-light mb-2">{latestPrediction.track}</h3>
-                  <p className="text-gray-500 font-medium text-[11px] uppercase tracking-widest">Günün Başlama Saati: {latestPrediction.startTime || '14:00'}</p>
+                  <h3 className="text-3xl font-black italic mb-2 text-white group-hover:text-[#ffcc00]">{latestPrediction.track}</h3>
+                  <p className="text-gray-400 font-bold text-[11px] uppercase tracking-widest">Günün Başlama Saati: <span className="text-[#ffcc00]">{latestPrediction.startTime || '14:00'}</span></p>
                 </div>
 
                 <div className="relative mb-8 min-h-[300px]">
@@ -322,15 +383,15 @@ function HomePage() {
 
                   {!showContent && (
                     <div className="absolute inset-0 flex items-center justify-center p-4 z-20">
-                      <div className="bg-[#050505]/95 p-12 rounded-3xl border border-white/10 text-center shadow-2xl backdrop-blur-xl">
-                          <div className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center mx-auto mb-6">
-                            <Lock size={20} className="text-gray-400" />
+                      <div className="bg-[#020b22]/95 p-12 rounded-3xl border border-[#ffcc00]/20 text-center shadow-[0_0_50px_rgba(255,204,0,0.1)] backdrop-blur-xl">
+                          <div className="w-16 h-16 rounded-full bg-[#ffcc00]/10 border border-[#ffcc00]/30 flex items-center justify-center mx-auto mb-6 shadow-inner shadow-[#ffcc00]/20">
+                            <Lock size={24} className="text-[#ffcc00]" />
                           </div>
-                          <h4 className="text-xl font-light mb-4">İçerik Kilitli</h4>
-                          <p className="text-gray-500 text-sm mb-8 font-light max-w-[240px]">Analizi tümüyle görüntülemek için VIP üyesi olmalısınız.</p>
+                          <h4 className="text-2xl font-black mb-4 text-white">İçerik Kilitli</h4>
+                          <p className="text-gray-400 text-sm mb-8 font-medium max-w-[240px]">Analizi tümüyle görüntülemek için VIP üyesi olmalısınız.</p>
                           <button 
                             onClick={(e) => { e.stopPropagation(); navigate('/vip'); }} 
-                            className="bg-white text-black px-8 py-3 rounded-full font-medium uppercase text-[11px] tracking-widest hover:bg-gray-200 transition-colors"
+                            className="bg-[#ffcc00] text-black px-8 py-3 rounded-full font-black uppercase text-[11px] tracking-widest hover:bg-white transition-colors shadow-lg shadow-[#ffcc00]/20"
                           >
                             VIP Üye Ol
                           </button>
@@ -339,43 +400,64 @@ function HomePage() {
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-8 border-t border-white/10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-8 border-t border-[#ffcc00]/20">
                   <div className="flex flex-col">
-                    <span className="text-[10px] text-gray-500 uppercase font-medium tracking-widest mb-1">Yorumcu</span>
-                    <span className="text-lg font-light">{latestPrediction.authorName || 'Uzman Analist'}</span>
+                    <span className="text-[10px] text-gray-500 uppercase font-black tracking-widest mb-1">Yorumcu</span>
+                    <span className="text-lg font-bold text-white">{latestPrediction.authorName || 'Uzman Analist'}</span>
                   </div>
                   
-                  <button onClick={() => navigate(`/tahmin/${latestPrediction.id}`)} className="mt-4 sm:mt-0 text-white border border-white/20 px-6 py-2 rounded-full text-[10px] font-medium uppercase tracking-widest hover:bg-white hover:text-black transition-all">
+                  <button onClick={() => navigate(`/tahmin/${latestPrediction.slug}`)} className="mt-4 sm:mt-0 text-[#ffcc00] border border-[#ffcc00]/30 px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-[#ffcc00] hover:text-black transition-all">
                     Detaylı İncele
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="bg-[#0a0a0a] rounded-3xl p-16 border border-white/10 shadow-2xl relative flex flex-col items-center justify-center text-center">
-                  <div className="w-20 h-20 rounded-full border border-white/10 flex items-center justify-center mb-8">
-                     <span className="text-gray-600 font-light text-2xl">?</span>
+              <div className="bg-[#040e29] rounded-3xl p-16 border border-[#ffcc00]/20 shadow-[0_0_30px_rgba(255,204,0,0.05)] relative flex flex-col items-center justify-center text-center">
+                  <div className="w-20 h-20 rounded-full bg-[#ffcc00]/5 border border-[#ffcc00]/20 flex items-center justify-center mb-8 shadow-inner shadow-[#ffcc00]/10">
+                     <span className="text-[#ffcc00] font-black text-3xl">?</span>
                   </div>
-                  <h3 className="text-xl font-light text-gray-400 mb-4">Tahmin Bekleniyor</h3>
-                  <p className="text-gray-500 text-sm font-light max-w-sm leading-relaxed">Bu pist ({selectedTrack}) için henüz güncel analiz yüklenmemiştir. Lütfen ilerleyen saatlerde tekrar kontrol edin.</p>
+                  <h3 className="text-2xl font-black italic text-white mb-4">Tahmin Bekleniyor</h3>
+                  <p className="text-gray-400 text-sm font-medium max-w-sm leading-relaxed">Bu pist (<span className="text-[#ffcc00] font-black uppercase">{selectedTrack}</span>) için henüz güncel analiz yüklenmemiştir. Lütfen ilerleyen saatlerde tekrar kontrol edin.</p>
               </div>
             )}
           </div>
         </div>
       </section>
 
+      <PulseDivider />
       <LatestPosts />
       <Testimonials />
     </>
   );
 }
 
+function ScrollToTopAndCookies() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    // Sitede bir yere (başka sayfaya) tıklayınca otomatik en üste çık
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  useEffect(() => {
+    // Siteye girildiğinde otomatik olarak çerezleri kabul et
+    if (!localStorage.getItem('cookies_accepted')) {
+      localStorage.setItem('cookies_accepted', 'true');
+    }
+  }, []);
+
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTopAndCookies />
       <div className="min-h-screen bg-[#010a26] text-white selection:bg-[#ffcc00] selection:text-[#010a26]">
         <FloatingButtons />
+        <Header />
         <Routes>
-          <Route path="/" element={<><Header /><main><HomePage /></main><Footer /></>} />
+          <Route path="/" element={<main><Marquee /><HomePage /></main>} />
           <Route path="/kayit-ol" element={<Register />} />
           <Route path="/giris-yap" element={<Login />} />
           <Route path="/login" element={<Login />} />
@@ -393,12 +475,13 @@ export default function App() {
           <Route path="/iletisim" element={<Contact />} />
           <Route path="/kimdir" element={<Biography />} />
           <Route path="/vip" element={<VipPage />} />
-          <Route path="/program" element={<><Header /><main><Program /></main><Footer /></>} />
+          <Route path="/program" element={<main><Program /></main>} />
           <Route path="/hurda-piyasasi" element={<HurdaPiyasasi />} />
           <Route path="/yasal/:slug" element={<LegalPageWrapper />} />
           <Route path="/kurumsal/:slug" element={<CompliancePage />} />
-          <Route path="*" element={<><Header /><main><HomePage /></main><Footer /></>} />
+          <Route path="*" element={<main><Marquee /><HomePage /></main>} />
         </Routes>
+        <Footer />
       </div>
     </BrowserRouter>
   );

@@ -4,8 +4,6 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 
 const scrapData = [
     { t: "Bakır Hurdası", i: [{ n: "Soyulmuş Bakır", p: 552.15 }, { n: "Lama Bakır İmalat", p: 522.34 }, { n: "Boru Bakır", p: 510.24 }, { n: "Yanık Bakır", p: 500.84 }, { n: "Soyma Bakır Fiyatı", p: 532.64 }, { n: "Hurda Bakırlı Petek", p: 228.24 }] },
@@ -37,7 +35,6 @@ export default function HurdaPiyasasi() {
 
   return (
     <div className="min-h-screen bg-black text-slate-200 font-sans p-2 md:p-6">
-      <Header />
       
       <main className="max-w-7xl mx-auto py-12">
         <header className="bg-gradient-to-r from-black to-[#111827] border-b-4 border-emerald-500 shadow-[0_4px_20px_rgba(16,185,129,0.2)] mb-8 p-4 md:p-6 flex flex-col md:flex-row justify-between items-center rounded-xl gap-4">
@@ -87,7 +84,6 @@ export default function HurdaPiyasasi() {
         </footer>
       </main>
 
-      <Footer />
     </div>
   );
 }

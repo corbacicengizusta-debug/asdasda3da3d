@@ -4,8 +4,6 @@
  */
 
 import React, { useState } from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import { motion } from 'motion/react';
 import { User, Star, CreditCard, MessageCircle, Mail, LogOut, ChevronRight, TrendingUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -20,8 +18,9 @@ export default function Dashboard() {
   const navigate = useNavigate();
 
   const [phone, setPhone] = useState(profile?.phone || '');
+  const [photoURL, setPhotoURL] = useState(profile?.photoURL || '');
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', newPasswordConfirm: '' });
-  const [messages, setMessages] = useState({ phone: '', password: '', prefs: '' });
+  const [messages, setMessages] = useState({ phone: '', photo: '', password: '', prefs: '' });
   const [loading, setLoading] = useState(false);
   const [isSavingPrefs, setIsSavingPrefs] = useState(false);
   
@@ -163,6 +162,20 @@ export default function Dashboard() {
       }
   };
 
+  const handleUpdatePhoto = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setLoading(true);
+      setMessages({ ...messages, photo: '' });
+      try {
+        await updateDoc(doc(db, 'users', user.uid), { photoURL: photoURL });
+        setMessages({ ...messages, photo: 'Profil fotoğrafı güncellendi.' });
+      } catch (err: any) {
+        setMessages({ ...messages, photo: err.message || 'Güncelleme başarısız.' });
+      } finally {
+        setLoading(false);
+      }
+  };
+
   const handleUpdatePassword = async (e: React.FormEvent) => {
       e.preventDefault();
       if (passwords.newPassword !== passwords.newPasswordConfirm) {
@@ -190,43 +203,42 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#010a26] text-white">
-      <Header />
       
-      <main className="max-w-7xl mx-auto py-20 px-4">
+      <main className="max-w-7xl mx-auto pt-24 md:pt-32 pb-12 md:pb-20 px-4">
         {/* Breadcrumb row */}
-        <div className="flex items-center space-x-2 text-[10px] font-black uppercase tracking-widest text-gray-600 mb-12">
-          <span>Anasayfa</span>
+        <div className="flex items-center space-x-2 text-[10px] font-black uppercase tracking-widest text-gray-600 mb-8 md:mb-12">
+          <span onClick={() => navigate('/')} className="cursor-pointer hover:text-white transition-colors">Anasayfa</span>
           <ChevronRight size={12} className="text-gray-800" />
           <span className="text-[#ffcc00]">Bilgilerim</span>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-12">
+        <div className="flex flex-col lg:flex-row gap-10 md:gap-12">
           {/* Sidebar Menu */}
-          <aside className="w-full lg:w-1/3">
-            <div className="border-l-4 border-[#ffcc00] pl-6 mb-8">
-              <h2 className="text-3xl font-black italic tracking-tighter uppercase whitespace-nowrap">Kullanıcı <span className="text-gray-400">Menüsü</span></h2>
+          <aside className="w-full lg:w-[350px] order-2 lg:order-1">
+            <div className="border-l-4 border-[#ffcc00] pl-5 md:pl-6 mb-6 md:mb-8">
+              <h2 className="text-xl md:text-3xl font-black italic tracking-tighter uppercase whitespace-nowrap">Kullanıcı <span className="text-gray-400">Menüsü</span></h2>
             </div>
             
-            <div className="bg-[#020f3a] border border-white/5 rounded-[40px] overflow-hidden shadow-2xl">
+            <div className="bg-[#020f3a] border border-white/5 rounded-2xl md:rounded-[40px] overflow-hidden shadow-2xl">
               <div className="divide-y divide-white/5">
                 {menuItems.map((item, idx) => (
                   <button 
                     key={idx}
                     onClick={item.action}
-                    className={`w-full flex items-center justify-between px-8 py-5 transition-all group ${item.active ? 'bg-[#222222]/40 ring-1 ring-inset ring-[#ffcc00]/20' : 'hover:bg-white/5'}`}
+                    className={`w-full flex items-center justify-between px-6 md:px-8 py-4 md:py-5 transition-all group ${item.active ? 'bg-[#222222]/40 ring-1 ring-inset ring-[#ffcc00]/20' : 'hover:bg-white/5'}`}
                   >
-                    <div className="flex items-center space-x-4">
-                      <item.icon size={18} className={item.active ? 'text-[#ffcc00]' : 'text-gray-500 group-hover:text-white transition-colors'} />
-                      <span className={`text-xs font-black uppercase tracking-widest ${item.active ? 'text-white' : 'text-gray-500 group-hover:text-white transition-colors'}`}>
+                    <div className="flex items-center space-x-3 md:space-x-4">
+                      <item.icon size={16} className={item.active ? 'text-[#ffcc00]' : 'text-gray-500 group-hover:text-white transition-colors'} />
+                      <span className={`text-[10px] md:text-xs font-black uppercase tracking-widest ${item.active ? 'text-white' : 'text-gray-500 group-hover:text-white transition-colors'}`}>
                         {item.label}
                       </span>
                       {item.badge && (
-                        <span className="bg-[#ffcc00]/10 text-[#ffcc00] text-[8px] font-black uppercase px-2 py-0.5 rounded-full border border-[#ffcc00]/20">
+                        <span className="bg-[#ffcc00]/10 text-[#ffcc00] text-[7px] md:text-[8px] font-black uppercase px-2 py-0.5 rounded-full border border-[#ffcc00]/20">
                           {item.badge}
                         </span>
                       )}
                     </div>
-                    <ChevronRight size={14} className={`transition-transform ${item.active ? 'text-[#ffcc00] translate-x-1' : 'text-gray-800 group-hover:text-white group-hover:translate-x-1'}`} />
+                    <ChevronRight size={12} className={`transition-transform ${item.active ? 'text-[#ffcc00] translate-x-1' : 'text-gray-800 group-hover:text-white group-hover:translate-x-1'}`} />
                   </button>
                 ))}
               </div>
@@ -234,50 +246,50 @@ export default function Dashboard() {
           </aside>
 
           {/* Main Content Area */}
-          <div className="flex-1 space-y-12">
+          <div className="flex-1 space-y-10 md:space-y-12 order-1 lg:order-2">
             
             {/* VIP Status Card */}
             {profile?.isVip && (
               <motion.section 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-gradient-to-br from-[#191919] to-[#0a0a0a] border border-[#ffcc00]/20 rounded-[40px] p-8 md:p-12 shadow-[0_0_50px_-12px_rgba(255, 199, 0,0.15)] relative overflow-hidden"
+                className="bg-gradient-to-br from-[#191919] to-[#0a0a0a] border border-[#ffcc00]/20 rounded-2xl md:rounded-[40px] p-6 md:p-12 shadow-[0_0_50px_-12px_rgba(255, 199, 0,0.15)] relative overflow-hidden"
               >
-                <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                  <Star size={120} className="text-[#ffcc00]" />
+                <div className="absolute top-0 right-0 p-4 md:p-8 opacity-10 pointer-events-none">
+                  <Star size={80} className="text-[#ffcc00] md:w-[120px] md:h-[120px]" />
                 </div>
                 
-                <h3 className="text-xl font-black italic mb-6 tracking-tight uppercase flex items-center space-x-3 text-[#ffcc00]">
-                  <Star size={20} />
+                <h3 className="text-lg md:text-xl font-black italic mb-6 tracking-tight uppercase flex items-center space-x-3 text-[#ffcc00]">
+                  <Star size={18} />
                   <span>VIP <span className="text-white">Abonelik Durumu</span></span>
                 </h3>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8 relative z-10">
-                   <div>
-                     <div className="text-[10px] font-black uppercase tracking-widest text-[#ffcc00] mb-1">Paket Tipi</div>
-                     <div className="font-bold text-sm">{profile.vipPackage || '1 Aylık VIP'}</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8 relative z-10">
+                   <div className="bg-white/5 p-4 rounded-xl md:bg-transparent md:p-0">
+                     <div className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-[#ffcc00] mb-1">Paket Tipi</div>
+                     <div className="font-bold text-xs md:text-sm">{profile.vipPackage || '1 Aylık VIP'}</div>
                    </div>
-                   <div>
-                     <div className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Başlangıç</div>
-                     <div className="font-bold text-sm">
+                   <div className="bg-white/5 p-4 rounded-xl md:bg-transparent md:p-0">
+                     <div className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Başlangıç</div>
+                     <div className="font-bold text-xs md:text-sm">
                        {profile.vipStartDate ? formatDate(profile.vipStartDate) : '-'}
                      </div>
                    </div>
-                   <div>
-                     <div className="text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Bitiş</div>
-                     <div className="font-bold text-sm text-red-400">
+                   <div className="bg-white/5 p-4 rounded-xl md:bg-transparent md:p-0">
+                     <div className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-gray-500 mb-1">Bitiş</div>
+                     <div className="font-bold text-xs md:text-sm text-red-400">
                        {profile.vipExpiry ? formatDate(profile.vipExpiry) : '-'}
                      </div>
                    </div>
-                   <div>
-                     <div className="text-[10px] font-black uppercase tracking-widest text-[#ffcc00] mb-1">Kalan Süre</div>
-                     <div className="font-black text-2xl italic tracking-tighter">
-                       {getDaysRemaining(profile.vipExpiry)} <span className="text-[10px] font-bold text-gray-400 not-italic">Gün</span>
+                   <div className="bg-white/5 p-4 rounded-xl md:bg-transparent md:p-0">
+                     <div className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-[#ffcc00] mb-1">Kalan Süre</div>
+                     <div className="font-black text-xl md:text-2xl italic tracking-tighter">
+                       {getDaysRemaining(profile.vipExpiry)} <span className="text-[9px] md:text-[10px] font-bold text-gray-400 not-italic">Gün</span>
                      </div>
                    </div>
                 </div>
                 
-                <button onClick={() => navigate('/vip')} className="w-full md:w-auto px-8 py-3 bg-[#ffcc00] text-black font-black uppercase text-[10px] tracking-widest rounded-full hover:bg-white transition-all shadow-lg shadow-[#ffcc00]/20">
+                <button onClick={() => navigate('/vip')} className="w-full md:w-auto px-8 py-3 bg-[#ffcc00] text-black font-black uppercase text-[9px] md:text-[10px] tracking-widest rounded-full hover:bg-white transition-all shadow-lg shadow-[#ffcc00]/20">
                   Şimdi Yenile
                 </button>
               </motion.section>
@@ -287,13 +299,13 @@ export default function Dashboard() {
             <motion.section 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-[#020f3a] border border-[#ffcc00]/10 rounded-[40px] p-8 md:p-12 shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)]"
+              className="bg-[#020f3a] border border-[#ffcc00]/10 rounded-2xl md:rounded-[40px] p-6 md:p-12 shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)]"
             >
-              <h3 className="text-xl font-black italic mb-6 tracking-tight uppercase flex items-center space-x-3 text-white">
-                <TrendingUp size={20} className="text-[#ffcc00]" />
+              <h3 className="text-lg md:text-xl font-black italic mb-4 md:mb-6 tracking-tight uppercase flex items-center space-x-3 text-white">
+                <TrendingUp size={18} className="text-[#ffcc00]" />
                 <span>Performansım <span className="text-gray-500">(Gözlemlerimiz)</span></span>
               </h3>
-              <p className="text-gray-500 text-xs font-medium mb-8">Platform genelinde yorumcuların ne kadar kazandırdığının özeti.</p>
+              <p className="text-gray-500 text-[10px] md:text-xs font-medium mb-6 md:mb-8">Platform genelinde yorumcuların ne kadar kazandırdığının özeti.</p>
 
               {loadingStats ? (
                 <div className="animate-pulse flex space-x-4">
@@ -306,24 +318,24 @@ export default function Dashboard() {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-[#222222] border border-white/5 p-4 rounded-2xl flex flex-col items-center justify-center text-center hover:border-green-500/50 hover:bg-green-500/5 transition-all">
-                    <div className="text-[10px] font-black uppercase text-green-500 mb-2">Tam / Kısmi İsabet</div>
-                    <div className="text-xl font-black text-white">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-[#222222] border border-white/5 p-5 rounded-2xl flex flex-col items-center justify-center text-center hover:border-green-500/50 hover:bg-green-500/5 transition-all">
+                    <div className="text-[9px] md:text-[10px] font-black uppercase text-green-500 mb-2">Tam / Kısmi İsabet</div>
+                    <div className="text-lg md:text-xl font-black text-white">
                       <span className="text-green-400">{stats.fullHits}</span> <span className="text-gray-600">/</span> <span className="text-orange-400">{stats.partialHits}</span>
                     </div>
                   </div>
-                  <div className="bg-[#222222] border border-white/5 p-4 rounded-2xl flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:bg-blue-500/5 transition-all">
-                    <div className="text-[10px] font-black uppercase text-gray-500 mb-2">Toplam İsabet</div>
-                    <div className="text-2xl font-black text-blue-400">{stats.total} <span className="text-sm font-bold text-gray-500">Adet</span></div>
+                  <div className="bg-[#222222] border border-white/5 p-5 rounded-2xl flex flex-col items-center justify-center text-center hover:border-blue-500/50 hover:bg-blue-500/5 transition-all">
+                    <div className="text-[9px] md:text-[10px] font-black uppercase text-gray-500 mb-2">Toplam İsabet</div>
+                    <div className="text-xl md:text-2xl font-black text-blue-400">{stats.total} <span className="text-[10px] font-bold text-gray-500">Adet</span></div>
                   </div>
-                  <div className="bg-[#222222] border border-white/5 p-4 rounded-2xl flex flex-col items-center justify-center text-center hover:border-green-500/50 hover:bg-green-500/5 transition-all">
-                    <div className="text-[10px] font-black uppercase text-gray-500 mb-2">Son 30 Günlük İsabet</div>
-                    <div className="text-2xl font-black text-white">{stats.hits30} <span className="text-sm font-bold text-gray-500">Adet</span></div>
+                  <div className="bg-[#222222] border border-white/5 p-5 rounded-2xl flex flex-col items-center justify-center text-center hover:border-green-500/50 hover:bg-green-500/5 transition-all">
+                    <div className="text-[9px] md:text-[10px] font-black uppercase text-gray-500 mb-2">Son 30 Günlük İsabet</div>
+                    <div className="text-xl md:text-2xl font-black text-white">{stats.hits30} <span className="text-[10px] font-bold text-gray-500">Adet</span></div>
                   </div>
-                  <div className="bg-[#222222] border border-[#ffcc00]/20 p-4 rounded-2xl flex flex-col items-center justify-center text-center shadow-[0_0_20px_rgba(255, 199, 0,0.1)]">
-                    <div className="text-[10px] font-black uppercase text-gray-400 mb-2">Toplam Kazanç</div>
-                    <div className="text-xl font-black text-[#ffcc00] italic">
+                  <div className="bg-[#222222] border border-[#ffcc00]/20 p-5 rounded-2xl flex flex-col items-center justify-center text-center shadow-[0_0_20px_rgba(255, 199, 0,0.1)]">
+                    <div className="text-[9px] md:text-[10px] font-black uppercase text-gray-400 mb-2">Toplam Kazanç</div>
+                    <div className="text-lg md:text-xl font-black text-[#ffcc00] italic">
                        {new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(stats.totalGain)}
                     </div>
                   </div>
@@ -335,40 +347,40 @@ export default function Dashboard() {
             <motion.section 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-[#0a0a0a] border border-white/5 rounded-[40px] p-8 md:p-12 shadow-2xl"
+              className="bg-[#0a0a0a] border border-white/5 rounded-2xl md:rounded-[40px] p-6 md:p-12 shadow-2xl"
             >
-              <h3 className="text-xl font-black italic mb-6 tracking-tight uppercase">
+              <h3 className="text-lg md:text-xl font-black italic mb-4 md:mb-6 tracking-tight uppercase">
                 Bildirim <span className="text-gray-400">Ayarları</span>
               </h3>
-              <p className="text-gray-500 text-xs font-medium mb-8">Hangi durumlarda size bildirim göndereceğimizi seçin.</p>
+              <p className="text-gray-500 text-[10px] md:text-xs font-medium mb-6 md:mb-8">Hangi durumlarda size bildirim göndereceğimizi seçin.</p>
               
               {messages.prefs && <div className="text-[#ffcc00] text-sm mb-4 font-bold">{messages.prefs}</div>}
               
-              <div className="space-y-4 mb-12">
-                 <div className="flex items-center space-x-3 bg-[#222222] p-5 rounded-2xl border border-white/10">
-                    <input type="checkbox" id="emailNotif" checked={notifState.email} onChange={(e) => setNotifState({...notifState, email: e.target.checked})} className="w-5 h-5 rounded bg-[#0a0a0a] border-white/10 text-[#ffcc00] focus:ring-[#ffcc00]" />
-                    <label htmlFor="emailNotif" className="text-sm font-bold text-gray-400 cursor-pointer">E-Posta Bildirimleri Al</label>
+              <div className="space-y-3 md:space-y-4 mb-10 md:mb-12">
+                 <div className="flex items-center space-x-3 bg-[#222222] p-4 md:p-5 rounded-2xl border border-white/10">
+                    <input type="checkbox" id="emailNotif" checked={notifState.email} onChange={(e) => setNotifState({...notifState, email: e.target.checked})} className="w-4 h-4 md:w-5 md:h-5 rounded bg-[#0a0a0a] border-white/10 text-[#ffcc00] focus:ring-[#ffcc00]" />
+                    <label htmlFor="emailNotif" className="text-[11px] md:text-sm font-bold text-gray-400 cursor-pointer">E-Posta Bildirimleri Al</label>
                  </div>
-                 <div className="flex items-center space-x-3 bg-[#222222] p-5 rounded-2xl border border-white/10">
-                    <input type="checkbox" id="browserNotif" checked={notifState.browser} onChange={(e) => setNotifState({...notifState, browser: e.target.checked})} className="w-5 h-5 rounded bg-[#0a0a0a] border-white/10 text-[#ffcc00] focus:ring-[#ffcc00]" />
-                    <label htmlFor="browserNotif" className="text-sm font-bold text-gray-400 cursor-pointer">Tarayıcı (Push) Bildirimleri Al</label>
+                 <div className="flex items-center space-x-3 bg-[#222222] p-4 md:p-5 rounded-2xl border border-white/10">
+                    <input type="checkbox" id="browserNotif" checked={notifState.browser} onChange={(e) => setNotifState({...notifState, browser: e.target.checked})} className="w-4 h-4 md:w-5 md:h-5 rounded bg-[#0a0a0a] border-white/10 text-[#ffcc00] focus:ring-[#ffcc00]" />
+                    <label htmlFor="browserNotif" className="text-[11px] md:text-sm font-bold text-gray-400 cursor-pointer">Tarayıcı (Push) Bildirimleri Al</label>
                  </div>
-                 <div className="flex items-center space-x-3 bg-[#222222] p-5 rounded-2xl border border-white/10">
-                    <input type="checkbox" id="vipNotif" checked={notifState.onlyVip} onChange={(e) => setNotifState({...notifState, onlyVip: e.target.checked})} className="w-5 h-5 rounded bg-[#0a0a0a] border-white/10 text-[#ffcc00] focus:ring-[#ffcc00]" />
-                    <label htmlFor="vipNotif" className="text-sm font-bold text-gray-400 cursor-pointer">Sadece VIP İçerik ve Önemli Duyuruları Al</label>
+                 <div className="flex items-center space-x-3 bg-[#222222] p-4 md:p-5 rounded-2xl border border-white/10">
+                    <input type="checkbox" id="vipNotif" checked={notifState.onlyVip} onChange={(e) => setNotifState({...notifState, onlyVip: e.target.checked})} className="w-4 h-4 md:w-5 md:h-5 rounded bg-[#0a0a0a] border-white/10 text-[#ffcc00] focus:ring-[#ffcc00]" />
+                    <label htmlFor="vipNotif" className="text-[11px] md:text-sm font-bold text-gray-400 cursor-pointer">Sadece VIP İçerik ve Önemli Duyuruları Al</label>
                  </div>
               </div>
 
-              <h3 className="text-xl font-black italic mb-6 tracking-tight uppercase">
+              <h3 className="text-lg md:text-xl font-black italic mb-4 md:mb-6 tracking-tight uppercase">
                 Favori <span className="text-gray-400">Pistlerim</span>
               </h3>
-              <p className="text-gray-500 text-xs font-medium mb-8">Ana sayfada öncelikli görmek istediğiniz pistleri seçin.</p>
+              <p className="text-gray-500 text-[10px] md:text-xs font-medium mb-6 md:mb-8">Ana sayfada öncelikli görmek istediğiniz pistleri seçin.</p>
 
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-4 mb-8 md:mb-12">
                 {['İstanbul', 'Ankara', 'İzmir', 'Adana', 'Bursa', 'Kocaeli', 'Şanlıurfa', 'Elazığ', 'Diyarbakır', 'Antalya'].map((track) => (
-                   <div key={track} className="flex items-center space-x-3 bg-[#222222] p-4 rounded-xl border border-white/10">
-                      <input type="checkbox" id={`track-${track}`} checked={selectedTracks.includes(track)} onChange={() => toggleTrack(track)} className="w-5 h-5 rounded bg-[#020f3a] border-white/10 text-[#ffcc00] focus:ring-[#ffcc00]" />
-                      <label htmlFor={`track-${track}`} className="text-sm font-bold text-gray-400 cursor-pointer">{track}</label>
+                   <div key={track} className="flex items-center space-x-3 bg-[#222222] p-3 md:p-4 rounded-xl border border-white/10">
+                      <input type="checkbox" id={`track-${track}`} checked={selectedTracks.includes(track)} onChange={() => toggleTrack(track)} className="w-4 h-4 md:w-5 md:h-5 rounded bg-[#020f3a] border-white/10 text-[#ffcc00] focus:ring-[#ffcc00]" />
+                      <label htmlFor={`track-${track}`} className="text-[11px] md:text-sm font-bold text-gray-400 cursor-pointer">{track}</label>
                    </div>
                 ))}
               </div>
@@ -380,6 +392,40 @@ export default function Dashboard() {
               >
                 {isSavingPrefs ? 'Kaydediliyor...' : 'Tercihleri Kaydet'}
               </button>
+            </motion.section>
+
+            {/* Profil Fotoğrafı Değiştir */}
+            <motion.section 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-[#0a0a0a] border border-white/5 rounded-[40px] p-8 md:p-12 shadow-2xl"
+            >
+              <h3 className="text-xl font-black italic mb-6 tracking-tight uppercase">
+                Profil <span className="text-gray-400">Fotoğrafı</span>
+              </h3>
+              <p className="text-gray-500 text-xs font-medium mb-8">Profil fotoğrafınızın URL'sini buraya yapıştırın.</p>
+              
+              <form onSubmit={handleUpdatePhoto} className="space-y-4">
+                <div className="flex flex-col md:flex-row gap-4">
+                  <div className="flex-1">
+                    <input 
+                      type="text" 
+                      placeholder="https://..." 
+                      value={photoURL}
+                      onChange={(e) => setPhotoURL(e.target.value)}
+                      className="w-full bg-[#222222] border border-white/10 rounded-2xl p-5 text-sm font-bold focus:outline-none focus:border-[#ffcc00] transition-colors"
+                    />
+                  </div>
+                  <button 
+                    type="submit" 
+                    disabled={loading}
+                    className="bg-[#ffcc00] text-black font-black px-10 py-5 rounded-2xl uppercase text-[10px] tracking-widest hover:bg-white transition-all shadow-xl shadow-[#ffcc00]/10 disabled:opacity-50"
+                  >
+                    GÜNCELLE
+                  </button>
+                </div>
+                {messages.photo && <p className="text-[#ffcc00] text-[10px] font-black uppercase tracking-widest ml-2">{messages.photo}</p>}
+              </form>
             </motion.section>
 
             {/* E-Posta Değiştir */}
@@ -481,7 +527,28 @@ export default function Dashboard() {
         </div>
       </main>
 
-      <Footer />
+      {/* Fixed VIP Countdown Timer - Bottom Left */}
+      {profile?.isVip && profile?.vipExpiry && (
+        <div className="fixed bottom-4 left-4 z-50">
+          <div className="bg-black/90 backdrop-blur-xl border-2 border-[#ffcc00] rounded-2xl px-4 py-3 shadow-2xl shadow-[#ffcc00]/20">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-[#ffcc00] flex items-center justify-center animate-pulse">
+                <Star size={20} className="text-black" />
+              </div>
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-[#ffcc00]">VIP Süreniz</div>
+                <div className="text-xl font-black text-white tracking-tight">
+                  {Math.max(0, Math.ceil((new Date(profile.vipExpiry).getTime() - new Date().getTime()) / (1000 * 3600 * 24)))} 
+                  <span className="text-sm text-gray-400">gün</span>
+                </div>
+                <div className="text-[9px] text-gray-500">
+                  Bitiş: {new Date(profile.vipExpiry).toLocaleDateString('tr-TR')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

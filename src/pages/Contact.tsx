@@ -4,8 +4,6 @@
  */
 
 import React, { useState } from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import { motion } from 'motion/react';
 import { ChevronRight, MessageCircle } from 'lucide-react';
 import { db } from '../lib/firebase';
@@ -40,12 +38,9 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f] text-white selection:bg-[#ffcc00]">
-      <Header />
-      
-      <main>
-        {/* Banner with Breadcrumb */}
-        <section className="relative h-[250px] overflow-hidden flex items-center px-4">
+    <main>
+      {/* Banner with Breadcrumb */}
+      <section className="relative h-[250px] overflow-hidden flex items-center px-4">
           <div className="absolute inset-0 bg-[#000000] opacity-80 z-10" />
           <img 
             src="https://picsum.photos/seed/race_contact/1920/600" 
@@ -62,20 +57,20 @@ export default function Contact() {
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto py-20 px-4">
+        <section className="max-w-7xl mx-auto py-10 md:py-20 px-4">
           {/* Title Area */}
-          <div className="flex flex-col md:flex-row items-center justify-between mb-16 px-4">
-            <div className="border-l-4 border-[#ffcc00] pl-8">
-              <h1 className="text-5xl font-black italic tracking-tighter underline decoration-[#ffcc00] decoration-4 underline-offset-8">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 md:mb-16 px-0 md:px-4 gap-6">
+            <div className="border-l-4 border-[#ffcc00] pl-6 md:pl-8">
+              <h1 className="text-3xl md:text-5xl font-black italic tracking-tighter underline decoration-[#ffcc00] decoration-4 underline-offset-8">
                 Sizin için <span className="text-gray-400">Buradayız!</span>
               </h1>
             </div>
-            <div className="bg-[#222222]/40 border-l-4 border-gray-700 p-6 rounded-2xl flex items-center space-x-6 mt-8 md:mt-0">
+            <div className="bg-[#222222]/40 border-l-4 border-gray-700 p-4 md:p-6 rounded-2xl flex items-center space-x-4 md:space-x-6">
                <div className="max-w-xs text-xs text-gray-500 font-bold leading-relaxed italic">
                  Soru, istek ve önerileriniz için aşağıda ki formu kullanabilir veya <br />
                  <a href="https://wa.me/905336711463" target="_blank" rel="noreferrer" className="text-[#ffcc00] hover:underline font-bold">WhatsApp (+90 533 671 14 63)</a> üzerinden iletişime geçebilirsiniz.
                </div>
-               <MessageCircle size={32} className="text-[#ffcc00] opacity-30 animate-pulse" />
+               <MessageCircle size={28} className="text-[#ffcc00] opacity-30 animate-pulse shrink-0" />
             </div>
           </div>
 
@@ -135,8 +130,5 @@ export default function Contact() {
           </motion.div>
         </section>
       </main>
-
-      <Footer />
-    </div>
   );
 }

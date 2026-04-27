@@ -5,19 +5,18 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import Comments from '../components/Comments';
 import { motion } from 'motion/react';
-import { Calendar, ThumbsUp, Heart, Eye, Lock, MessageCircle, Trophy, Star } from 'lucide-react';
+import { Calendar, ThumbsUp, Heart, Eye, Lock, MessageCircle, Trophy, Star, ChevronRight, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { dbService } from '../services/dbService';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../lib/firebase';
-import { doc, updateDoc, increment } from 'firebase/firestore';
+import { doc, updateDoc, increment, serverTimestamp } from 'firebase/firestore';
+import { APP_LOGO_URL, DEFAULT_AUTHOR_IMAGE } from '../constants';
 
 export default function PredictionDetail() {
   const { slug } = useParams();
-  const { profile } = useAuth();
+  const { profile, adminProfile } = useAuth();
   const [prediction, setPrediction] = useState<any>(null);
   const [sidebarTahminler, setSidebarTahminler] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,47 +52,87 @@ export default function PredictionDetail() {
   }, [slug]);
 
   const isVip = profile?.isVip || profile?.role === 'admin';
+  const isAdmin = profile?.role === 'admin';
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0f0f0f] text-white">
-        <Header />
-        <main className="max-w-7xl mx-auto py-40 px-4 flex justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#ffcc00]"></div>
-        </main>
-        <Footer />
-      </div>
+      <main className="max-w-7xl mx-auto py-40 px-4 flex justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#ffcc00]"></div>
+      </main>
     );
   }
 
   if (!prediction) {
     return (
-      <div className="min-h-screen bg-[#0f0f0f] text-white">
-        <Header />
-        <main className="max-w-7xl mx-auto py-40 px-4 text-center">
-          <h2 className="text-3xl font-black italic">Tahmin bulunamadı.</h2>
-          <Link to="/tahminler" className="text-[#ffcc00] mt-4 block underline">Tüm tahminlere dön</Link>
-        </main>
-        <Footer />
-      </div>
+      <main className="max-w-7xl mx-auto py-40 px-4 text-center">
+        <h2 className="text-3xl font-black italic">Tahmin bulunamadı.</h2>
+        <Link to="/tahminler" className="text-[#ffcc00] mt-4 block underline">Tüm tahminlere dön</Link>
+      </main>
     );
   }
 
   const showContent = prediction.visibility === 'public' || isVip || prediction.status === 'settled' || prediction.isPublic || prediction.type === 'success';
 
-  return (
-    <div className="min-h-screen bg-[#0f0f0f] text-white">
-      <Header />
+  // Admin functions for marking horses and coupon results
+  const toggleHorseResult = async (legIndex: number, horseNum: number, currentStatus: 'none' | 'won' | 'lost') => {
+    if (!isAdmin || !prediction) return;
+    
+    try {
+      const newAyaklar = [...prediction.ayaklar];
+      const ayak = newAyaklar[legIndex];
+      const checked: number[] = ayak.checked || [];
+      const lost: number[] = ayak.lost || [];
       
-      <main className="max-w-7xl mx-auto py-10 px-4">
-        <div className="flex flex-col lg:flex-row gap-8">
+      // Cycle: none -> won -> lost -> none
+      if (currentStatus === 'none') {
+        // Mark as won
+        ayak.checked = [...checked, horseNum];
+      } else if (currentStatus === 'won') {
+        // Change to lost
+        ayak.checked = checked.filter((n: number) => n !== horseNum);
+        ayak.lost = [...lost, horseNum];
+      } else {
+        // Remove marking
+        ayak.lost = lost.filter((n: number) => n !== horseNum);
+      }
+      
+      await updateDoc(doc(db, 'predictions', prediction.id), {
+        ayaklar: newAyaklar,
+        updatedAt: serverTimestamp()
+      });
+      
+      setPrediction({ ...prediction, ayaklar: newAyaklar });
+    } catch (err) {
+      console.error('Error updating horse result:', err);
+    }
+  };
+
+  const markCouponResult = async (result: 'pending' | 'won' | 'lost') => {
+    if (!isAdmin || !prediction) return;
+    
+    try {
+      await updateDoc(doc(db, 'predictions', prediction.id), {
+        resultStatus: result,
+        status: result === 'won' || result === 'lost' ? 'settled' : 'published',
+        updatedAt: serverTimestamp()
+      });
+      
+      setPrediction({ ...prediction, resultStatus: result, status: result === 'won' || result === 'lost' ? 'settled' : 'published' });
+    } catch (err) {
+      console.error('Error updating coupon result:', err);
+    }
+  };
+
+  return (
+    <main className="max-w-7xl mx-auto py-10 px-4">
+      <div className="flex flex-col lg:flex-row gap-8">
           
           {/* Left Sidebar: Nav & Prediction List */}
           <aside className="w-full lg:w-1/4 space-y-8">
             <div className="flex flex-col items-center p-6 bg-[#0a0a0a] border border-white/5 rounded-3xl">
               <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-[#ffcc00]">
                 <img 
-                    src={prediction.image || "https://i.pravatar.cc/300?u=altili"} 
+                    src={prediction.image || adminProfile?.photoURL || DEFAULT_AUTHOR_IMAGE} 
                     alt="Author" 
                     className="w-full h-full object-cover"
                 />
@@ -119,8 +158,8 @@ export default function PredictionDetail() {
           </aside>
 
           {/* Right Content: Detail */}
-          <div className="flex-1 bg-[#0a0a0a]/50 border border-white/5 p-6 md:p-10 rounded-3xl shadow-2xl">
-             <div className="flex items-center space-x-4 mb-6 text-xs text-gray-500 font-bold">
+          <div className="flex-1 bg-[#0a0a0a]/50 border border-white/5 p-4 md:p-8 rounded-3xl shadow-2xl">
+             <div className="flex items-center space-x-4 mb-4 text-xs text-gray-500 font-bold">
                  <div className="flex items-center space-x-1">
                     <Calendar size={14} className="text-[#ffcc00]" />
                     <span>{prediction.createdAt?.toDate ? prediction.createdAt.toDate().toLocaleDateString('tr-TR') : '...'}</span>
@@ -140,21 +179,6 @@ export default function PredictionDetail() {
                   {prediction.badge}
                 </div>
               )}
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                <div className="bg-[#111111] border border-white/5 p-4 rounded-2xl">
-                   <div className="text-[8px] font-black uppercase text-gray-500 tracking-widest mb-1">Güven Endeksi</div>
-                   <div className="text-xl font-black italic text-[#ffcc00]">%{prediction.confidenceScore || 85}</div>
-                </div>
-                <div className="bg-[#111111] border border-white/5 p-4 rounded-2xl">
-                   <div className="text-[8px] font-black uppercase text-gray-500 tracking-widest mb-1">Kupon Türü</div>
-                   <div className="text-xl font-black italic uppercase">{prediction.couponType === 'aggressive' ? 'Agresif' : prediction.couponType === 'economic' ? 'Ekonomik' : 'Standart'}</div>
-                </div>
-                <div className="bg-[#111111] border border-white/5 p-4 rounded-2xl">
-                   <div className="text-[8px] font-black uppercase text-gray-500 tracking-widest mb-1">Risk Durumu</div>
-                   <div className="text-xl font-black italic uppercase text-gray-300">{prediction.priceLabel || 'Orta Risk'}</div>
-                </div>
-              </div>
 
               {prediction.subTitle && (
                  <div className="bg-[#ffcc00]/5 border-l-4 border-[#ffcc00] text-sm p-5 mb-8 font-bold italic text-gray-300">
@@ -202,60 +226,210 @@ export default function PredictionDetail() {
 
                     {/* Show Horse Race Features if any */}
                     {showContent && prediction.ayaklar && prediction.ayaklar.length > 0 && (
-                      <div className="mb-8 w-full overflow-x-auto rounded-[30px] border border-gray-200 relative bg-white custom-scrollbar shadow-2xl text-black">
-                        {/* Background Watermark */}
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-5 overflow-hidden">
-                           <span className="text-black font-black text-6xl md:text-9xl -rotate-12 whitespace-nowrap repeated-watermark break-keep">ALTILI<br/>YAKALATAN<br/>ADAM</span>
-                        </div>
-
-                        <div className="relative z-10">
-                          <div className="bg-gray-100 flex flex-col justify-center items-center py-6 border-b border-gray-200">
-                            <div className="flex items-center space-x-3 mb-2">
-                               <img src={APP_LOGO_URL} alt="Logo" className="w-8 h-8 object-contain" />
-                               <span className="text-black font-black tracking-[0.2em] md:tracking-[0.4em] text-lg md:text-2xl uppercase italic">ALTILIYAKALATANADAM</span>
+                      <div className="mb-12 w-full rounded-[32px] overflow-hidden bg-[#0a0f1e] shadow-2xl text-white border border-white/5 relative">
+                                                {/* Header — Profil ve Badge (Sarı Arka Planlı) */}
+                        <div className={`p-5 md:p-8 flex items-center justify-between border-b border-white/5 ${prediction.resultStatus === 'won' ? 'bg-green-600/90' : prediction.resultStatus === 'lost' ? 'bg-red-600/90' : 'bg-[#ffcc00]'}`}>
+                          <div className="flex items-center space-x-4 md:space-x-6">
+                            {/* Profile Photo with Rotating Neon Ring */}
+                            <div className="relative shrink-0">
+                              {/* Rotating Neon Ring */}
+                              <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#ffcc00] border-r-[#ffcc00] animate-spin" 
+                                   style={{ animationDuration: '3s', boxShadow: '0 0 20px #ffcc00, 0 0 40px #ffcc00, 0 0 60px #ffcc00' }}>
+                              </div>
+                              <div className="absolute inset-0 rounded-full border-4 border-[#ffcc00]/30" 
+                                   style={{ boxShadow: '0 0 15px #ffcc00, inset 0 0 15px #ffcc00' }}>
+                              </div>
+                              {/* Photo */}
+                              <div className="w-20 h-20 md:w-28 md:h-28 rounded-full overflow-hidden border-4 border-black bg-white m-1 relative z-10">
+                                <img 
+                                  src={prediction.image || adminProfile?.photoURL || DEFAULT_AUTHOR_IMAGE} 
+                                  alt="Author" 
+                                  className="w-full h-full object-cover rounded-full" 
+                                />
+                              </div>
                             </div>
-                            <div className="flex items-center space-x-2">
-                               <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></div>
-                               <span className="text-gray-600 font-black tracking-[0.2em] text-[10px] md:text-xs uppercase">
-                                 {prediction.track ? `${prediction.track} ` : ''}VIP KUPON DETAYI
-                               </span>
+                            <div>
+                              {/* Coupon Title - Red Neon Pulsing */}
+                              <div className="text-red-600 font-black text-sm md:text-lg leading-tight uppercase tracking-widest animate-pulse mb-1"
+                                   style={{ textShadow: '0 0 10px #dc2626, 0 0 20px #dc2626, 0 0 30px #dc2626' }}>
+                                {prediction.title || 'KUPON'}
+                              </div>
+                              <div className="text-[#ffcc00] font-black text-lg md:text-2xl leading-tight uppercase tracking-tight"
+                                   style={{ textShadow: '0 0 10px #000000, 0 0 20px #000000, 0 0 30px #000000, 0 0 40px #000000' }}>
+                                {prediction.authorName || 'ALTILIYAKALATANADAM'}
+                              </div>
+                              <div className="flex items-center space-x-1.5 text-[10px] md:text-xs text-black/70 font-bold uppercase tracking-widest mt-1">
+                                <span className="w-2 h-2 bg-black rounded-full animate-pulse"></span>
+                                <span>VIP KUPON DETAYI</span>
+                              </div>
                             </div>
                           </div>
-                          <div className="grid grid-cols-2 md:grid-cols-6 divide-x divide-y md:divide-y-0 divide-gray-200 text-center min-w-full md:min-w-[800px]">
+                          
+                          <div className="flex flex-col items-end space-y-1">
+                            <div className="hidden sm:block bg-black/20 px-6 py-2.5 rounded-full border border-black/10">
+                              <span className="text-black font-black text-xs md:text-sm uppercase italic tracking-widest">
+                                {prediction.badge || 'GÜNÜN KUPONU'}
+                              </span>
+                            </div>
+                            {!prediction.resultStatus || prediction.resultStatus === 'pending' ? (
+                              <div className="bg-black text-yellow-400 px-4 py-2 rounded-full text-xs md:text-sm font-black uppercase tracking-widest flex items-center gap-2 shadow-lg shadow-yellow-400/20">
+                                <Clock size={14} /> BEKLİYOR
+                              </div>
+                            ) : prediction.resultStatus === 'won' ? (
+                              <div className="bg-black text-green-400 px-6 py-3 rounded-full text-sm md:text-lg font-black uppercase tracking-widest animate-pulse shadow-lg shadow-green-400/30 border-2 border-green-400/30">
+                                🏆 KAZANDI
+                              </div>
+                            ) : (
+                              <div className="bg-black text-red-400 px-6 py-3 rounded-full text-sm md:text-lg font-black uppercase tracking-widest shadow-lg shadow-red-400/30 border-2 border-red-400/30">
+                                ❌ KAYBETTİ
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Ayaklar Grid Yapısı - 6 Kolon */}
+                        <div className="px-4 py-4 md:px-8 md:py-6 relative overflow-hidden">
+                          {/* Watermark Background */}
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.02] rotate-[-20deg] select-none">
+                            <span className="text-white font-black text-4xl md:text-6xl whitespace-nowrap tracking-[0.2em]">
+                              ALTILIYAKALATANADAM
+                            </span>
+                          </div>
+
+                          {/* Grid: 6 columns for 6 legs - Mobile Responsive */}
+                          <div className="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-4 relative z-10">
                             {prediction.ayaklar.slice(0, 6).map((a: any, i: number) => {
-                              const horses = typeof a === 'object' ? a.horses : a;
-                              const horseLines = typeof horses === 'string' ? horses.split(/[,/\s-]+/).map(line => line.trim()).filter(Boolean) : [];
+                              const horsesStr = typeof a === 'object' ? a.horses : a;
+                              const horses = (horsesStr || '')
+                                .split(/[,/\s]+/)
+                                .map((h: string) => h.trim())
+                                .filter(Boolean);
+                              
                               const isBanko = typeof a === 'object' ? a.banko : false;
-                              const analysis = typeof a === 'object' ? a.analysis : '';
+                              const checked = typeof a === 'object' && a.checked ? a.checked : [];
+                              const lost = typeof a === 'object' && a.lost ? a.lost : [];
+                              const hasResults = (Array.isArray(checked) && checked.length > 0) || (Array.isArray(lost) && lost.length > 0);
 
                               return (
-                                <div key={i} className={`flex flex-col ${isBanko ? 'bg-yellow-50' : 'bg-white'}`}>
-                                  <div className={`text-center py-3 text-xs md:text-sm font-black border-b border-gray-200 ${isBanko ? 'bg-[#ffcc00] text-black' : 'bg-gray-100 text-black'}`}>
-                                    {i + 1}. AYAK {isBanko && '(TEK)'}
-                                  </div>
-                                  <div className="bg-gray-50 text-gray-500 text-center py-1 text-[8px] md:text-[10px] font-black border-b border-gray-200 uppercase tracking-widest">
-                                    Numaralar
-                                  </div>
-                                  <div className="flex flex-col p-4 space-y-3 flex-1">
-                                    <div className="flex flex-wrap justify-center gap-2">
-                                       {horseLines.map((num, idx) => (
-                                          <div key={idx} className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-sm shadow-md border-2 bg-green-500 text-white border-green-600`}>
-                                             {num}
-                                          </div>
-                                       ))}
-                                       {horseLines.length === 0 && (
-                                          <div className="text-gray-400 text-[10px] italic py-2">Belirtilmedi</div>
-                                       )}
-                                    </div>
-                                    {analysis && (
-                                       <div className="mt-4 pt-4 border-t border-gray-200 text-[9px] text-gray-600 leading-tight italic font-medium">
-                                          {analysis}
-                                       </div>
+                                <div key={i} className="flex flex-col items-center">
+                                  {/* Ayak Header */}
+                                  <div className="text-center mb-2 md:mb-3">
+                                    <span className="text-[#ffcc00] font-black text-xs md:text-xl italic">{i + 1}. Ayak</span>
+                                    {isBanko && (
+                                      <div className="bg-[#ffcc00] px-1.5 py-0.5 rounded text-black text-[6px] md:text-[9px] font-black uppercase italic mt-1">
+                                        BANKO
+                                      </div>
                                     )}
+                                  </div>
+                                  
+                                  {/* Horses - Vertical List */}
+                                  <div className="flex flex-col items-center gap-1 md:gap-2 w-full">
+                                    {horses.map((horse: string, horseIdx: number) => {
+                                      const horseNum = parseInt(horse);
+                                      const isWon = Array.isArray(checked) && checked.includes(horseNum);
+                                      const isLost = Array.isArray(lost) && lost.includes(horseNum);
+                                      
+                                      let currentStatus: 'none' | 'won' | 'lost' = 'none';
+                                      if (isWon) currentStatus = 'won';
+                                      else if (isLost) currentStatus = 'lost';
+                                      
+                                      let colorClass = "text-white";
+                                      let icon = "";
+                                      let bgClass = "";
+                                      
+                                      if (hasResults || isAdmin) {
+                                        if (isWon) {
+                                          colorClass = "text-green-500 font-black";
+                                          bgClass = isAdmin ? "bg-green-500/20 border border-green-500/50 cursor-pointer hover:bg-green-500/30" : "";
+                                          icon = " ✓";
+                                        } else if (isLost) {
+                                          colorClass = "text-red-500 font-black";
+                                          bgClass = isAdmin ? "bg-red-500/20 border border-red-500/50 cursor-pointer hover:bg-red-500/30" : "";
+                                          icon = " ✗";
+                                        } else if (isAdmin) {
+                                          bgClass = "bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10";
+                                        } else {
+                                          colorClass = "text-gray-500";
+                                        }
+                                      }
+
+                                      return (
+                                        <span 
+                                          key={horseIdx} 
+                                          onClick={() => isAdmin && toggleHorseResult(i, horseNum, currentStatus)}
+                                          className={`text-xs md:text-xl font-black tracking-tight transition-colors px-1 md:px-2 py-1 rounded-lg w-full text-center ${colorClass} ${bgClass} ${isAdmin ? 'select-none' : ''}`}
+                                          title={isAdmin ? 'Tıklayarak durumu değiştir' : ''}
+                                        >
+                                          {horse}{icon}
+                                        </span>
+                                      );
+                                    })}
+                                    {horses.length === 0 && <span className="text-gray-600 text-sm">-</span>}
                                   </div>
                                 </div>
                               );
                             })}
+                          </div>
+                        </div>
+
+                        {/* Footer — Alt Bilgi */}
+                        <div className="px-8 py-6 bg-black/20 flex flex-col sm:flex-row items-center justify-between border-t border-white/5 gap-4">
+                          <div className="flex items-center space-x-6 text-[10px] md:text-xs text-gray-500 font-bold uppercase tracking-widest">
+                            <span className="flex items-center gap-2">
+                              <span className="text-[#ffcc00]">📍</span> {prediction.track}
+                            </span>
+                            <span className="text-white/20">|</span>
+                            <span className="flex items-center gap-2">
+                              <span className="text-[#ffcc00]">📅</span> {prediction.raceDate || (prediction.createdAt?.toDate ? prediction.createdAt.toDate().toLocaleDateString('tr-TR') : '...')}
+                            </span>
+                          </div>
+                          <div className="flex items-center space-x-4">
+                            {isAdmin && (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() => markCouponResult('won')}
+                                  className={`px-3 py-2 rounded-lg text-[10px] font-black uppercase transition-all flex items-center gap-1 ${
+                                    prediction.resultStatus === 'won' 
+                                      ? 'bg-green-500 text-white' 
+                                      : 'bg-green-500/20 text-green-500 hover:bg-green-500/30'
+                                  }`}
+                                >
+                                  <CheckCircle size={12} /> KAZANDI
+                                </button>
+                                <button
+                                  onClick={() => markCouponResult('lost')}
+                                  className={`px-3 py-2 rounded-lg text-[10px] font-black uppercase transition-all flex items-center gap-1 ${
+                                    prediction.resultStatus === 'lost' 
+                                      ? 'bg-red-500 text-white' 
+                                      : 'bg-red-500/20 text-red-500 hover:bg-red-500/30'
+                                  }`}
+                                >
+                                  <XCircle size={12} /> KAYBETTİ
+                                </button>
+                                <button
+                                  onClick={() => markCouponResult('pending')}
+                                  className={`px-3 py-2 rounded-lg text-[10px] font-black uppercase transition-all flex items-center gap-1 ${
+                                    !prediction.resultStatus || prediction.resultStatus === 'pending' 
+                                      ? 'bg-yellow-500 text-black' 
+                                      : 'bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30'
+                                  }`}
+                                >
+                                  <Clock size={12} /> BEKLİYOR
+                                </button>
+                              </div>
+                            )}
+                            <div className="text-right">
+                              <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Tahmini Tutar</div>
+                              <div className="text-[#ffcc00] font-black text-xl md:text-2xl italic">
+                                {prediction.fiyat || prediction.kuponBedeli || '500,00'} ₺
+                              </div>
+                            </div>
+                            {prediction.winnings && (
+                              <div className="bg-[#ffcc00] px-6 py-3 rounded-2xl shadow-xl shadow-[#ffcc00]/20">
+                                <div className="text-black text-[10px] font-black uppercase tracking-tighter leading-none mb-1">KAZANÇ</div>
+                                <div className="text-black font-black text-lg md:text-xl italic leading-none">{prediction.winnings}</div>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -293,21 +467,10 @@ export default function PredictionDetail() {
                 )}
              </div>
 
-             {/* Comments Section - Only if enabled by admin */}
-             {prediction.commentsEnabled !== false && (
-                <div className="mt-12 pt-8 border-t border-white/5">
-                   <h3 className="text-xl font-black italic uppercase mb-8 flex items-center space-x-3">
-                      <MessageCircle size={24} className="text-[#ffcc00]" />
-                      <span>Kullanıcı Yorumları</span>
-                   </h3>
-                   <Comments predictionId={prediction.id} />
-                </div>
-             )}
-          </div>
+          {/* Comments Section */}
+          <Comments predictionId={prediction.id} />
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </main>
   );
 }

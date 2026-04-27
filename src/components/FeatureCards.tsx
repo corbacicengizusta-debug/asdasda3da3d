@@ -37,7 +37,7 @@ export default function FeatureCards() {
   ];
 
   return (
-    <section className="relative bg-[#0f0f0f] pt-24 pb-12 px-4 overflow-hidden">
+    <section className="relative bg-[#0f0f0f] pt-16 md:pt-24 pb-8 md:pb-12 px-4 overflow-hidden">
       {/* Background Horse Image fading to right */}
       <div 
         className="absolute left-0 top-0 bottom-0 w-full md:w-1/2 bg-cover bg-center opacity-30 mix-blend-screen pointer-events-none"
@@ -50,18 +50,18 @@ export default function FeatureCards() {
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Title and Description Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-20 gap-8 lg:gap-16">
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-12 md:mb-20 gap-6 md:gap-8 lg:gap-16">
           <div className="flex items-center">
-            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white tracking-tight flex items-end">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white tracking-tight flex flex-wrap items-end">
               <span className="font-extrabold relative pb-1 mr-2 inline-block">
                 Kazanmanın
                 {/* Yellow underline just under "Kazanmanın" */}
                 <span className="absolute bottom-0 left-0 w-full h-[3px] md:h-[4px] bg-[#ffcc00]"></span>
               </span>
-              <span className="font-light">Gidiş Hattı</span>
+              <span className="font-light whitespace-nowrap">Gidiş Hattı</span>
             </h2>
           </div>
-          <div className="flex-1 border-l-[3px] border-[#ffcc00]/30 pl-8 h-full flex items-center md:max-w-xl">
+          <div className="flex-1 border-l-2 md:border-l-[3px] border-[#ffcc00]/30 pl-6 md:pl-8 h-full flex items-center md:max-w-xl">
             <p className="text-gray-400 text-sm md:text-base font-medium leading-relaxed">
               Deneyimli at yarışı uzmanlarının tahminlerini takip edin ve kazanma şansınızı artırın.
             </p>
@@ -76,7 +76,7 @@ export default function FeatureCards() {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.2 }}
-              className="relative flex flex-col items-center text-center px-6 py-12 bg-[#0c121c] rounded-2xl shadow-2xl group border border-transparent hover:border-white/5 transition-all overflow-hidden"
+              className="relative flex flex-col items-center text-center px-6 py-10 md:py-12 bg-[#0c121c] rounded-2xl shadow-2xl group border border-transparent hover:border-white/5 transition-all overflow-hidden"
             >
               {/* Card Background Image with Higher Visibility */}
               <div 
@@ -127,15 +127,15 @@ export default function FeatureCards() {
         </div>
 
         {/* App Links (Right Aligned, Bottom) */}
-        <div className="mt-16 flex flex-col sm:flex-row items-center justify-end space-y-4 sm:space-y-0 sm:space-x-4">
-          <a href="#" className="flex items-center space-x-3 bg-black/50 hover:bg-black/80 px-5 py-3 rounded-xl border border-white/10 transition-all hover:scale-105 group">
+        <div className="mt-12 md:mt-16 flex flex-col sm:flex-row items-center justify-center md:justify-end space-y-4 sm:space-y-0 sm:space-x-4">
+          <a href="#" className="w-full sm:w-auto flex items-center justify-center sm:justify-start space-x-3 bg-black/50 hover:bg-black/80 px-5 py-3 rounded-xl border border-white/10 transition-all hover:scale-105 group">
             <Apple size={24} className="text-white group-hover:text-[#ffcc00] transition-colors" />
             <div className="flex flex-col text-left">
               <span className="text-[9px] text-gray-400 font-medium">Download on the</span>
               <span className="text-sm font-bold text-white leading-tight">App Store</span>
             </div>
           </a>
-          <a href="#" className="flex items-center space-x-3 bg-black/50 hover:bg-black/80 px-5 py-3 rounded-xl border border-white/10 transition-all hover:scale-105 group">
+          <a href="#" className="w-full sm:w-auto flex items-center justify-center sm:justify-start space-x-3 bg-black/50 hover:bg-black/80 px-5 py-3 rounded-xl border border-white/10 transition-all hover:scale-105 group">
             <Smartphone size={24} className="text-white group-hover:text-[#ffcc00] transition-colors" />
             <div className="flex flex-col text-left">
               <span className="text-[9px] text-gray-400 font-medium">GET IT ON</span>
